@@ -1,0 +1,2437 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>個人減脂決策儀表板</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg-page: #f4f2ec;
+      --bg-card: #ffffff;
+      --bg-soft: #f9f8f4;
+      --text-main: #242622;
+      --text-muted: #6e7268;
+      --accent-sage: #4a6b53;
+      --accent-sage-light: #e5ede7;
+      --accent-clay: #c86d51;
+      --accent-clay-light: #f9ebe6;
+      --accent-amber: #c98a2c;
+      --accent-amber-light: #fbf3e4;
+      --accent-blue: #3b719f;
+      --accent-blue-light: #e7f0f8;
+      --border: #e4e1d8;
+      --shadow: 0 6px 20px rgba(36, 38, 34, 0.05);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      line-height: 1.5;
+      padding-bottom: 100px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 14px 12px 30px;
+    }
+
+    /* 頂部標題與目標控制列 */
+    .topbar {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 14px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+
+    .topbar-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand-eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 800;
+      margin: 2px 0 4px;
+      color: var(--text-main);
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .date-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      padding: 5px 8px;
+      border-radius: 999px;
+      margin-top: 10px;
+      justify-content: space-between;
+    }
+
+    .date-btn {
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: manipulation;
+    }
+
+    .date-center {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .date-input {
+      border: none;
+      background: transparent;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .day-badge {
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--accent-sage-light);
+      color: var(--accent-sage);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .goal-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .goal-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .goal-pill input {
+      width: 54px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px 4px;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      background: #fff;
+      color: var(--text-main);
+    }
+
+    /* 五分頁導覽列 */
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+      background: #e9e6dd;
+      padding: 5px;
+      border-radius: 16px;
+      margin-bottom: 12px;
+    }
+
+    .nav-tab {
+      border: none;
+      background: transparent;
+      border-radius: 12px;
+      padding: 8px 4px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      line-height: 1.25;
+      text-align: center;
+      touch-action: manipulation;
+    }
+
+    .nav-tab.active {
+      background: #ffffff;
+      color: var(--text-main);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    .nav-tab span.icon {
+      font-size: 16px;
+    }
+
+    .view-section {
+      display: none;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    /* 卡片與指標格 */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .pill.sage { background: var(--accent-sage-light); color: var(--accent-sage); }
+    .pill.clay { background: var(--accent-clay-light); color: var(--accent-clay); }
+    .pill.amber { background: var(--accent-amber-light); color: var(--accent-amber); }
+    .pill.blue { background: var(--accent-blue-light); color: var(--accent-blue); }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .kpi-box {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .kpi-val {
+      font-size: 20px;
+      font-weight: 800;
+      margin: 2px 0;
+      color: var(--text-main);
+    }
+
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* 進度條 */
+    .prog-row {
+      margin-bottom: 10px;
+    }
+
+    .prog-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .prog-track {
+      width: 100%;
+      height: 9px;
+      background: #ece9e0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .prog-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* 圖表容器 */
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+      height: 195px;
+      margin-top: 8px;
+    }
+
+    .donut-layout {
+      display: grid;
+      grid-template-columns: 126px 1fr;
+      align-items: center;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .donut-box {
+      position: relative;
+      width: 126px;
+      height: 126px;
+      margin: 0 auto;
+    }
+
+    .macro-legend {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12px;
+    }
+
+    .macro-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg-soft);
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    /* 按鈕樣式 */
+    .btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text-main);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      touch-action: manipulation;
+    }
+
+    .btn-primary {
+      background: var(--accent-sage);
+      color: #fff;
+      border-color: var(--accent-sage);
+    }
+
+    .btn-clay {
+      background: var(--accent-clay);
+      color: #fff;
+      border-color: var(--accent-clay);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    /* 餐別與快速新增 */
+    .meal-selector {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .meal-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      border-radius: 10px;
+      padding: 8px 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .meal-btn.active {
+      background: var(--accent-sage);
+      color: #fff;
+      border-color: var(--accent-sage);
+    }
+
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .quick-card {
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: left;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .quick-card:active {
+      transform: scale(0.98);
+    }
+
+    .quick-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 3px;
+    }
+
+    .quick-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* 表單輸入 */
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .field {
+      min-width: 0;
+    }
+
+    .field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .input {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      display: block;
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 13px;
+      color: var(--text-main);
+      font-family: inherit;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    input[type="date"].input {
+      min-height: 38px;
+      line-height: 1.3;
+    }
+
+    /* 紀錄項目列表 */
+    .log-item {
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+
+    .log-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .del-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--accent-clay);
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 2;
+      touch-action: manipulation;
+    }
+
+    .leftover-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .leftover-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text-main);
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    /* 決策鐵則 */
+    .rule-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .rule-item.checked {
+      background: var(--accent-sage-light);
+      border-color: #b9d1c0;
+    }
+
+    .rule-check {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 2px solid var(--accent-sage);
+      background: #fff;
+      color: var(--accent-sage);
+      font-weight: 800;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    /* 彈出視窗 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 26, 22, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #fff;
+      border-radius: 18px;
+      width: 100%;
+      max-width: 460px;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 16px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+    }
+
+    /* 底部固定結算列 */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      padding: 8px 12px;
+      z-index: 900;
+    }
+
+    .bottom-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Toast 提示 */
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: #242622;
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 1200;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast">已更新</div>
+
+  <div class="container">
+    <!-- 頂部控制列 -->
+    <header class="topbar">
+      <div class="topbar-row">
+        <div>
+          <div class="brand-eyebrow">PERSONAL BODY &amp; NUTRITION DASHBOARD</div>
+          <h1 class="brand-title">個人減脂決策儀表板</h1>
+          <div class="brand-sub" id="modeSubtitle">🔥 減脂模式 ｜ 科學赤字 × 高蛋白護肌</div>
+        </div>
+        <button type="button" class="btn btn-sm" onclick="openProfileModal()">⚙️ 身體數據 / TDEE·BMI</button>
+      </div>
+
+      <!-- 月曆日期選擇列 -->
+      <div class="date-nav">
+        <button type="button" class="date-btn" onclick="shiftDate(-1)" aria-label="前一天">‹</button>
+        <div class="date-center">
+          <span>📅</span>
+          <input type="date" id="datePicker" class="date-input" onchange="onDateChange(this.value)" />
+          <span class="day-badge" id="dayBadge">Day 1</span>
+        </div>
+        <button type="button" class="date-btn" onclick="shiftDate(1)" aria-label="後一天">›</button>
+      </div>
+
+      <!-- 體重與目標膠囊列 -->
+      <div class="goal-pills">
+        <div class="goal-pill">
+          <span>⚖️ 今日體重</span>
+          <input type="number" id="weightInput" step="0.1" onchange="updateCurrentWeight(this.value)" />
+          <span>kg</span>
+        </div>
+        <div class="goal-pill">
+          <span>🎯 減重目標</span>
+          <input type="number" id="targetWeightInput" step="0.1" onchange="updateTargetWeight(this.value)" />
+          <span>kg</span>
+        </div>
+        <div class="goal-pill" id="goalDiffPill">
+          <span>📉 距目標還差 -- kg</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- 5 分頁導覽 -->
+    <nav class="nav-tabs">
+      <button type="button" class="nav-tab active" data-view="overview" onclick="switchView('overview')">
+        <span class="icon">📊</span><span>今日結算<br>與圖表</span>
+      </button>
+      <button type="button" class="nav-tab" data-view="log" onclick="switchView('log')">
+        <span class="icon">✍️</span><span>快速記帳<br>與飲食</span>
+      </button>
+      <button type="button" class="nav-tab" data-view="rules" onclick="switchView('rules')">
+        <span class="icon">🧭</span><span>決策鐵則<br>與配餐</span>
+      </button>
+      <button type="button" class="nav-tab" data-view="body" onclick="switchView('body')">
+        <span class="icon">⚖️</span><span>體重與<br>體脂測量</span>
+      </button>
+      <button type="button" class="nav-tab" data-view="trends" onclick="switchView('trends')">
+        <span class="icon">📈</span><span>多日趨勢<br>與回報</span>
+      </button>
+    </nav>
+
+    <!-- 分頁 1：今日結算與圖表 -->
+    <section id="view-overview" class="view-section active">
+      <!-- 核心 KPI -->
+      <div class="kpi-grid">
+        <div class="kpi-box">
+          <div class="kpi-label">🔥 今日淨熱量 / 上限</div>
+          <div class="kpi-val"><span id="kpiNetKcal">0</span> <small style="font-size:12px;font-weight:600;color:var(--text-muted)">/ <span id="kpiMaxKcal">1550</span> kcal</small></div>
+          <div class="kpi-sub" id="kpiKcalStatus">剩餘額度 1550 kcal</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">🥚 蛋白質攝取進度</div>
+          <div class="kpi-val"><span id="kpiProtein">0</span> <small style="font-size:12px;font-weight:600;color:var(--text-muted)">/ <span id="kpiTargetProtein">135</span> g</small></div>
+          <div class="kpi-sub" id="kpiProteinSub">尚需 135.0 g 達標</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">⚡ 預估 TDEE / 赤字</div>
+          <div class="kpi-val"><span id="kpiTdee">2050</span> <small style="font-size:12px;font-weight:600;color:var(--text-muted)">kcal</small></div>
+          <div class="kpi-sub" id="kpiDeficitSub">預估赤字 2050 kcal</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">💧 今日飲水量</div>
+          <div class="kpi-val"><span id="kpiWater">0</span> <small style="font-size:12px;font-weight:600;color:var(--text-muted)">/ <span id="kpiTargetWater">2500</span> ml</small></div>
+          <div class="kpi-sub" id="kpiWaterSub">達成率 0%</div>
+        </div>
+      </div>
+
+      <!-- 營養素與飲水進度卡片 -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">營養素達標與飲水控制</span>
+          <span class="pill sage" id="dailyStatusBadge">赤字達標中</span>
+        </div>
+
+        <div class="prog-row">
+          <div class="prog-top">
+            <span>熱量上限進度（含運動消耗折抵）</span>
+            <span id="progKcalText">0 / 1550 kcal</span>
+          </div>
+          <div class="prog-track">
+            <div id="progKcalBar" class="prog-fill" style="width:0%; background:var(--accent-sage);"></div>
+          </div>
+        </div>
+
+        <div class="prog-row">
+          <div class="prog-top">
+            <span>蛋白質（護肌關鍵）</span>
+            <span id="progPText">0 / 135 g</span>
+          </div>
+          <div class="prog-track">
+            <div id="progPBar" class="prog-fill" style="width:0%; background:#4a6b53;"></div>
+          </div>
+        </div>
+
+        <!-- 300ml 飲水按鈕列與手動輸入 -->
+        <div style="display:flex; flex-direction:column; gap:8px; margin-top:12px; padding-top:10px; border-top:1px solid var(--border);">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+            <span style="font-size:12px; font-weight:800;">💧 快速補水（每杯 300ml）：</span>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn btn-sm btn-primary" onclick="addWater(300)">＋ 300ml</button>
+              <button type="button" class="btn btn-sm" onclick="addWater(600)">＋ 600ml</button>
+              <button type="button" class="btn btn-sm" onclick="addWater(-300)">－ 300ml</button>
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <span style="font-size:12px; font-weight:700; color:var(--text-muted);">或直接輸入今日總喝水量：</span>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <input type="number" id="customWaterInput" class="input" min="0" step="50" placeholder="例如 1850" style="width:110px; padding:5px 8px; font-size:12px; text-align:right;" onchange="setCustomWater(this.value)" />
+              <span style="font-size:12px; font-weight:700;">ml</span>
+              <button type="button" class="btn btn-sm" onclick="setCustomWater(document.getElementById('customWaterInput').value)">設定</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 餐別熱量分布與營養素結構 -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">餐別熱量分布與營養素結構</span>
+          <span class="pill amber" id="macroRatioBadge">P 0% · C 0% · F 0%</span>
+        </div>
+
+        <div class="chart-wrap">
+          <canvas id="mealBarChart"></canvas>
+        </div>
+
+        <!-- 餐點分佈描述欄 -->
+        <div id="mealDistributionDesc" style="margin-top:10px; padding:10px 12px; border-radius:12px; background:var(--bg-soft); border:1px solid var(--border); font-size:12px; color:var(--text-main); line-height:1.55;">
+          📊 尚未記錄今日餐點，新增飲食後將自動分析各餐熱量佔比與蛋白質分配建議。
+        </div>
+
+        <div class="donut-layout">
+          <div class="donut-box">
+            <canvas id="macroDonutChart"></canvas>
+          </div>
+          <div class="macro-legend">
+            <div class="macro-row">
+              <span>🟢 蛋白質 (P)</span>
+              <strong id="legendP">0g (0%)</strong>
+            </div>
+            <div class="macro-row">
+              <span>🟡 碳水化合物 (C)</span>
+              <strong id="legendC">0g (0%)</strong>
+            </div>
+            <div class="macro-row">
+              <span>🟠 脂肪 (F)</span>
+              <strong id="legendF">0g (0%)</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 今日飲食與運動明細 -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">今日飲食與運動明細</span>
+          <button type="button" class="btn btn-sm btn-primary" onclick="switchView('log')">＋ 新增紀錄</button>
+        </div>
+        <div id="overviewLogList"></div>
+      </div>
+    </section>
+
+    <!-- 分頁 2：快速記帳與飲食 -->
+    <section id="view-log" class="view-section">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">1. 選擇加入餐別或運動</span>
+          <span class="pill sage" id="logDatePill">2026/11/28 (Day 1)</span>
+        </div>
+
+        <div class="meal-selector" id="mealSelector">
+          <button type="button" class="meal-btn active" data-meal="早餐" onclick="selectMeal('早餐')">☀️ 早餐</button>
+          <button type="button" class="meal-btn" data-meal="午餐" onclick="selectMeal('午餐')">🍱 午餐</button>
+          <button type="button" class="meal-btn" data-meal="晚餐" onclick="selectMeal('晚餐')">🍽️ 晚餐</button>
+          <button type="button" class="meal-btn" data-meal="點心" onclick="selectMeal('點心')">🥛 點心</button>
+          <button type="button" class="meal-btn" data-meal="運動" onclick="selectMeal('運動')">🏃 運動</button>
+        </div>
+
+        <!-- 餐點描述與網路食物營養資料庫查詢 -->
+        <div style="border:1.5px dashed #b9c4b8; background:var(--bg-soft); border-radius:14px; padding:12px; margin-bottom:14px;">
+          <div style="font-size:13px; font-weight:800; margin-bottom:4px;">🌐 網路食物營養資料庫 ＋ 克數自動換算 P / C / F</div>
+          <div style="font-size:11px; color:var(--text-muted); margin-bottom:8px;">輸入品名與克數（如：牛板腱 500g、烏冬 100g、燕麥奶 250ml），支援即時連線查詢 Open Food Facts 資料庫與內建換算</div>
+          <div style="display:flex; gap:6px;">
+            <input type="text" id="mealDescInput" class="input" placeholder="例如：牛板腱 500g 或 雞胸 200g + 烏冬 150g" onkeydown="if(event.key==='Enter') analyzeMealDescription()" />
+            <button type="button" class="btn btn-sm btn-primary" style="white-space:nowrap;" onclick="analyzeMealDescription()">🔍 查詢計算</button>
+          </div>
+          <div id="descCalcResult" style="display:none; margin-top:8px; padding:9px 10px; border-radius:10px; background:#fff; border:1px solid var(--border); font-size:12px;"></div>
+        </div>
+
+        <!-- 自製料理多食材累加計算區塊 -->
+        <div style="border:1.5px solid #d5d2c7; background:#fbfaf6; border-radius:14px; padding:12px; margin-bottom:14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:4px;">
+            <span style="font-size:13px; font-weight:800;">🍳 自製料理食材營養計算器</span>
+            <span class="pill amber">支援茶匙 / 湯匙 / 克數</span>
+          </div>
+          <div style="font-size:11px; color:var(--text-muted); margin-bottom:8px;">逐項輸入食材與重量或匙數（如：橄欖油 1 茶匙、牛板腱 250 克），自動加總整道料理卡路里與 P / C / F</div>
+
+          <div class="form-grid-2" style="margin-bottom:8px;">
+            <div class="field">
+              <label>自製料理名稱</label>
+              <input type="text" id="recipeTitleInput" class="input" placeholder="例如：香煎牛板腱配時蔬" />
+            </div>
+            <div class="field">
+              <label>總共分成幾份（吃 1 份自動除算）</label>
+              <input type="number" id="recipeServingsInput" class="input" value="1" min="0.5" step="0.5" oninput="renderRecipeCalculator()" />
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns: 1.4fr 0.8fr 0.9fr auto; gap:6px; align-items:end; margin-bottom:8px;">
+            <div class="field">
+              <label>食材 / 調味</label>
+              <input type="text" id="recipeIngName" class="input" placeholder="如：油、雞胸、醬油" onkeydown="if(event.key==='Enter') addRecipeIngredient()" />
+            </div>
+            <div class="field">
+              <label>數量</label>
+              <input type="number" id="recipeIngQty" class="input" step="0.5" placeholder="1" onkeydown="if(event.key==='Enter') addRecipeIngredient()" />
+            </div>
+            <div class="field">
+              <label>單位</label>
+              <select id="recipeIngUnit" class="input" style="padding:9px 6px;">
+                <option value="g">克 (g)</option>
+                <option value="tsp">茶匙 (5g)</option>
+                <option value="tbsp">湯匙 (15g)</option>
+                <option value="ml">毫升 (ml)</option>
+                <option value="顆">顆 / 個</option>
+                <option value="碗">碗 (200g)</option>
+                <option value="杯">杯 (250ml)</option>
+                <option value="片">片 (45g)</option>
+              </select>
+            </div>
+            <button type="button" class="btn btn-sm btn-primary" style="height:38px; padding:0 12px;" onclick="addRecipeIngredient()">＋ 加入</button>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:5px; margin-bottom:8px;">
+            <button type="button" class="leftover-btn" onclick="quickFillRecipeIng('橄欖油', 1, 'tsp')">＋ 油 1 茶匙</button>
+            <button type="button" class="leftover-btn" onclick="quickFillRecipeIng('韓式辣醬', 1, 'tbsp')">＋ 韓式辣醬 1 湯匙</button>
+            <button type="button" class="leftover-btn" onclick="quickFillRecipeIng('是拉差醬', 1, 'tbsp')">＋ 是拉差醬 1 湯匙</button>
+            <button type="button" class="leftover-btn" onclick="quickFillRecipeIng('李錦記麻婆豆腐醬', 1, 'tbsp')">＋ 麻婆豆腐醬 1 湯匙</button>
+            <button type="button" class="leftover-btn" onclick="quickFillRecipeIng('醬油', 1, 'tbsp')">＋ 醬油 1 湯匙</button>
+            <button type="button" class="leftover-btn" onclick="quickFillRecipeIng('雞蛋', 2, '顆')">＋ 雞蛋 2 顆</button>
+          </div>
+
+          <div id="recipeIngList" style="display:flex; flex-direction:column; gap:5px; margin-bottom:8px;"></div>
+
+          <div id="recipeSummaryBox" style="background:#fff; border:1px solid var(--border); border-radius:10px; padding:9px 10px; font-size:12px;">
+            尚未加入料理食材，加入後將自動加總熱量與 P / C / F。
+          </div>
+        </div>
+
+        <div style="font-size:13px; font-weight:800; margin-bottom:8px;">2. 快速新增常用食物 / 運動（點擊一鍵加入）</div>
+        <div class="quick-grid" id="quickItemsGrid"></div>
+
+        <div style="font-size:13px; font-weight:800; margin-bottom:8px;">3. 自訂新增食物或運動項目</div>
+        <div class="form-grid-2">
+          <div class="field">
+            <label>品名（如：雞胸肉便當 / 快走30分）</label>
+            <input type="text" id="customName" class="input" placeholder="輸入食物或運動名稱" />
+          </div>
+          <div class="field">
+            <label>熱量 kcal（運動請填正數）</label>
+            <input type="number" id="customKcal" class="input" placeholder="例如：450" />
+          </div>
+        </div>
+        <div class="form-grid-3">
+          <div class="field">
+            <label>蛋白質 P (g)</label>
+            <input type="number" id="customP" step="0.1" class="input" placeholder="0" />
+          </div>
+          <div class="field">
+            <label>碳水 C (g)</label>
+            <input type="number" id="customC" step="0.1" class="input" placeholder="0" />
+          </div>
+          <div class="field">
+            <label>脂肪 F (g)</label>
+            <input type="number" id="customF" step="0.1" class="input" placeholder="0" />
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary" style="width:100%;" onclick="addCustomItem()">＋ 加入至今日紀錄</button>
+      </div>
+
+      <!-- 當日已記錄明細（含剩飯扣減按鈕） -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">今日已記錄項目（支援剩飯扣減）</span>
+          <span class="pill amber" id="logCountPill">0 筆</span>
+        </div>
+        <div id="logTabList"></div>
+      </div>
+    </section>
+
+    <!-- 分頁 3：決策鐵則與配餐 -->
+    <section id="view-rules" class="view-section">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">減脂執行 5 大決策鐵則</span>
+          <span class="pill sage">每日檢核</span>
+        </div>
+        <div id="rulesContainer"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">一鍵套用高蛋白配餐模板</span>
+          <span class="pill blue">省時決策</span>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <button type="button" class="btn" style="justify-content:space-between;" onclick="applyMealPlan('standard')">
+            <span>🥗 標準上班族減脂日（約 1420 kcal · P 132g）</span>
+            <span class="pill sage">套用</span>
+          </button>
+          <button type="button" class="btn" style="justify-content:space-between;" onclick="applyMealPlan('training')">
+            <span>🏋️ 重訓日高蛋白增肌減脂（約 1620 kcal · P 150g）</span>
+            <span class="pill amber">套用</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 分頁 4：體重與體脂測量 -->
+    <section id="view-body" class="view-section">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">⚖️ 新增身體組成紀錄</span>
+          <span class="pill sage">自動同步上方體重與 TDEE</span>
+        </div>
+
+        <!-- 上傳圖片或 PDF 辨識身體組成 -->
+        <div style="border:1.5px dashed #b9c4b8; background:var(--bg-soft); border-radius:14px; padding:12px; margin-bottom:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div>
+              <div style="font-size:13px; font-weight:800;">📄 附加 InBody / 體脂計報告檔案（圖片或 PDF）</div>
+              <div style="font-size:11px; color:var(--text-muted);">可附加報告檔案備查，並於下方填寫測量數值同步更新</div>
+            </div>
+            <div>
+              <input type="file" id="bodyReportInput" accept="image/*,application/pdf" style="display:none;" onchange="handleBodyReportUpload(event)" />
+              <button type="button" class="btn btn-sm btn-primary" onclick="document.getElementById('bodyReportInput').click()">📎 選擇圖片 / PDF</button>
+            </div>
+          </div>
+          <div id="aiBodyStatus" style="display:none; margin-top:8px; font-size:12px; color:var(--accent-sage); font-weight:700;"></div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="field">
+            <label>測量日期</label>
+            <input type="date" id="measureDate" class="input" />
+          </div>
+          <div class="field">
+            <label>體重 (kg)</label>
+            <input type="number" id="measureWeight" step="0.1" class="input" placeholder="例如：68.5" />
+          </div>
+        </div>
+        <div class="form-grid-3">
+          <div class="field">
+            <label>體脂肪 (%)</label>
+            <input type="number" id="measureFat" step="0.1" class="input" placeholder="例如：28.5" />
+          </div>
+          <div class="field">
+            <label>內臟脂肪等級</label>
+            <input type="number" id="measureVisceral" step="0.5" class="input" placeholder="例如：8" />
+          </div>
+          <div class="field">
+            <label>腰圍 cm（選填）</label>
+            <input type="number" id="measureWaist" step="0.5" class="input" placeholder="例如：82" />
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:10px;">
+          <label>測量備註（如：晨起空腹、生理期前等）</label>
+          <input type="text" id="measureNote" class="input" placeholder="例如：晨起空腹測量" />
+        </div>
+        <button type="button" class="btn btn-primary" style="width:100%;" onclick="saveBodyMeasurement()">✅ 儲存測量並同步更新主頁數據</button>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">歷史身體組成紀錄</span>
+          <span class="pill blue" id="measureCountPill">0 筆</span>
+        </div>
+        <div id="measurementHistoryList"></div>
+      </div>
+    </section>
+
+    <!-- 分頁 5：多日趨勢與回報 -->
+    <section id="view-trends" class="view-section">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">多日熱量與蛋白質趨勢對照</span>
+          <span class="pill sage">連續追蹤</span>
+        </div>
+        <div class="chart-wrap" style="height:220px;">
+          <canvas id="trendChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">今日結算回報文字預覽</span>
+          <button type="button" class="btn btn-sm btn-primary" onclick="copyReportText()">📋 複製文字</button>
+        </div>
+        <textarea id="reportPreviewBox" class="input" rows="10" readonly style="font-size:12px; line-height:1.55;"></textarea>
+      </div>
+    </section>
+  </div>
+
+  <!-- 身體數據與 TDEE / BMI 彈出視窗 -->
+  <div id="profileModal" class="modal-backdrop" onclick="if(event.target===this) closeProfileModal()">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <strong style="font-size:16px;">⚙️ 身體數據與 TDEE · BMI 計算</strong>
+        <button type="button" class="del-btn" onclick="closeProfileModal()" aria-label="關閉">✕</button>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="field">
+          <label>目前訓練目標</label>
+          <select id="profGoalMode" class="input" onchange="previewTdeeCalc()">
+            <option value="cut">🔥 減脂期（TDEE - 500 kcal）</option>
+            <option value="bulk">💪 增肌期（TDEE + 300 kcal）</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>生理性別</label>
+          <select id="profGender" class="input" onchange="previewTdeeCalc()">
+            <option value="female">女性</option>
+            <option value="male">男性</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-grid-3">
+        <div class="field">
+          <label>年齡</label>
+          <input type="number" id="profAge" class="input" oninput="previewTdeeCalc()" />
+        </div>
+        <div class="field">
+          <label>身高 (cm)</label>
+          <input type="number" id="profHeight" step="0.5" class="input" oninput="previewTdeeCalc()" />
+        </div>
+        <div class="field">
+          <label>目前體重 (kg)</label>
+          <input type="number" id="profWeight" step="0.1" class="input" oninput="previewTdeeCalc()" />
+        </div>
+      </div>
+
+      <div class="field" style="margin-bottom:12px;">
+        <label>日常活動量係數</label>
+        <select id="profActivity" class="input" onchange="previewTdeeCalc()">
+          <option value="1.2">久坐少動（辦公室工作、無固定運動 ×1.2）</option>
+          <option value="1.375">輕度活動（每週運動 1–3 天 ×1.375）</option>
+          <option value="1.55">中度活動（每週運動 3–5 天 ×1.55）</option>
+          <option value="1.725">高度活動（每週運動 6–7 天 ×1.725）</option>
+        </select>
+      </div>
+
+      <div id="tdeePreviewBox" style="background:var(--bg-soft); border:1px solid var(--border); border-radius:12px; padding:12px; font-size:12px; margin-bottom:12px; line-height:1.6;">
+        計算結果預覽...
+      </div>
+
+      <button type="button" class="btn btn-primary" style="width:100%;" onclick="applyProfileSync()">✅ 同步更新主頁數據與目標</button>
+    </div>
+  </div>
+
+  <!-- 底部固定快捷結算列 -->
+  <div class="bottom-bar">
+    <div class="bottom-inner">
+      <div style="font-size:11px; line-height:1.35;">
+        <div>食物 <strong id="barGross">0</strong> · 運動 <strong id="barBurn">-0</strong> · 淨熱量 <strong id="barNet">0</strong> kcal</div>
+        <div style="color:var(--text-muted);">P <strong id="barP">0.0</strong>/<span id="barPTarget">135</span>g · C <strong id="barC">0.0</strong>g · 💧 <strong id="barWater">0</strong>ml</div>
+      </div>
+      <button type="button" class="btn btn-sm btn-primary" onclick="copyReportText()">📋 複製今日結算回報</button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "fat_loss_decision_dashboard_v1";
+    const BASE_START_DATE = "2026-11-28";
+
+    // 內建常見食材每 100g 或每份營養資料庫（支援克數與顆/碗/杯/茶匙/湯匙自動換算）
+    const FOOD_NUTRITION_DB = [
+      { keys: ["橄欖油", "食用油", "沙拉油", "菜籽油", "花生油", "椰子油", "麻油", "香油", "油"], per100g: { kcal: 884, p: 0, c: 0, f: 100.0 }, unitWeight: { "茶匙": 5, "湯匙": 15, "匙": 10 } },
+      { keys: ["牛油", "奶油", "無鹽奶油"], per100g: { kcal: 717, p: 0.9, c: 0.1, f: 81.0 }, unitWeight: { "茶匙": 5, "湯匙": 14, "片": 10 } },
+      { keys: ["韓式辣醬", "韓國辣醬", "韓式辣椒醬", "gochujang"], per100g: { kcal: 215, p: 4.5, c: 44.0, f: 2.2 }, unitWeight: { "茶匙": 6, "湯匙": 18 } },
+      { keys: ["是拉差", "是拉差醬", "是拉差香甜辣椒醬", "sriracha"], per100g: { kcal: 93, p: 1.8, c: 19.2, f: 0.9 }, unitWeight: { "茶匙": 5, "湯匙": 15 } },
+      { keys: ["李錦記麻婆豆腐醬", "麻婆豆腐醬", "麻婆醬"], per100g: { kcal: 198, p: 4.2, c: 15.5, f: 13.2 }, unitWeight: { "茶匙": 6, "湯匙": 18, "包": 80 } },
+      { keys: ["XO醬", "xo醬", "李錦記XO醬"], per100g: { kcal: 465, p: 11.5, c: 8.5, f: 42.5 }, unitWeight: { "茶匙": 6, "湯匙": 18 } },
+      { keys: ["沙茶醬", "牛頭牌沙茶醬"], per100g: { kcal: 725, p: 11.0, c: 9.0, f: 71.5 }, unitWeight: { "茶匙": 6, "湯匙": 18 } },
+      { keys: ["豆瓣醬", "辣豆瓣醬", "郫縣豆瓣醬"], per100g: { kcal: 135, p: 6.5, c: 12.0, f: 6.8 }, unitWeight: { "茶匙": 6, "湯匙": 18 } },
+      { keys: ["柱侯醬", "海鮮醬", "甜麵醬", "磨豉醬"], per100g: { kcal: 225, p: 4.0, c: 42.0, f: 4.5 }, unitWeight: { "茶匙": 6, "湯匙": 18 } },
+      { keys: ["黑椒汁", "黑胡椒醬", "蘑菇醬", "蒜蓉醬"], per100g: { kcal: 110, p: 2.2, c: 16.5, f: 3.8 }, unitWeight: { "茶匙": 5, "湯匙": 15 } },
+      { keys: ["和風沙拉醬", "和風醬", "柚子醋", "油醋汁"], per100g: { kcal: 145, p: 1.5, c: 14.0, f: 9.2 }, unitWeight: { "茶匙": 5, "湯匙": 15 } },
+      { keys: ["胡麻醬", "焙煎芝麻醬"], per100g: { kcal: 420, p: 6.5, c: 16.0, f: 36.5 }, unitWeight: { "茶匙": 5, "湯匙": 15 } },
+      { keys: ["醬油", "生抽", "老抽", "薄鹽醬油", "蒸魚豉油"], per100g: { kcal: 60, p: 6.0, c: 7.5, f: 0.1 }, unitWeight: { "茶匙": 5, "湯匙": 15 } },
+      { keys: ["蠔油", "李錦記舊庄特級蠔油", "照燒醬", "烤肉醬", "番茄醬", "甜辣醬"], per100g: { kcal: 115, p: 2.0, c: 25.0, f: 0.5 }, unitWeight: { "茶匙": 6, "湯匙": 18 } },
+      { keys: ["砂糖", "白糖", "黑糖", "冰糖", "糖", "蜂蜜"], per100g: { kcal: 385, p: 0, c: 96.0, f: 0 }, unitWeight: { "茶匙": 4, "湯匙": 12 } },
+      { keys: ["美乃滋", "沙拉醬", "蛋黃醬", "芝麻醬", "花生醬"], per100g: { kcal: 620, p: 10.0, c: 12.0, f: 58.0 }, unitWeight: { "茶匙": 5, "湯匙": 15 } },
+      { keys: ["牛板腱", "板腱牛", "板腱"], per100g: { kcal: 168, p: 21.5, c: 0.2, f: 8.5 } },
+      { keys: ["牛小排", "無骨牛小排"], per100g: { kcal: 295, p: 17.5, c: 0.2, f: 24.5 } },
+      { keys: ["菲力牛", "牛菲力"], per100g: { kcal: 155, p: 22.0, c: 0.2, f: 7.0 } },
+      { keys: ["沙朗", "紐約客", "牛排", "牛肉"], per100g: { kcal: 195, p: 20.5, c: 0.2, f: 12.0 } },
+      { keys: ["雞胸", "舒肥雞", "雞胸肉"], per100g: { kcal: 118, p: 23.5, c: 0.5, f: 2.0 } },
+      { keys: ["去皮雞腿", "雞腿肉", "雞腿"], per100g: { kcal: 155, p: 19.5, c: 0.5, f: 8.2 } },
+      { keys: ["雞翼", "雞翅"], per100g: { kcal: 215, p: 18.5, c: 0.5, f: 15.0 }, unitWeight: { "隻": 45, "個": 45 } },
+      { keys: ["鮭魚", "三文魚"], per100g: { kcal: 208, p: 20.0, c: 0, f: 13.4 } },
+      { keys: ["鯖魚"], per100g: { kcal: 245, p: 19.0, c: 0.2, f: 18.0 } },
+      { keys: ["鯛魚", "鱸魚", "鱈魚", "魚片", "龍脷柳", "多利魚"], per100g: { kcal: 105, p: 20.5, c: 0, f: 2.2 } },
+      { keys: ["蝦仁", "蝦子", "白蝦", "大蝦"], per100g: { kcal: 92, p: 20.0, c: 0.5, f: 1.0 } },
+      { keys: ["帶子", "干貝", "花枝", "魷魚", "透抽", "海鮮"], per100g: { kcal: 88, p: 17.5, c: 1.5, f: 1.0 } },
+      { keys: ["豬里肌", "里肌肉", "松阪豬", "瘦肉", "豬扒"], per100g: { kcal: 145, p: 21.5, c: 0.5, f: 6.0 } },
+      { keys: ["五花肉", "梅花豬", "豬肉", "叉燒"], per100g: { kcal: 245, p: 17.5, c: 2.0, f: 18.5 } },
+      { keys: ["羊肉", "羊扒", "羊架"], per100g: { kcal: 230, p: 19.0, c: 0.2, f: 16.5 } },
+      { keys: ["豆腐", "板豆腐", "嫩豆腐", "硬豆腐"], per100g: { kcal: 78, p: 8.2, c: 2.0, f: 4.2 } },
+      { keys: ["毛豆", "枝豆"], per100g: { kcal: 121, p: 11.9, c: 8.9, f: 5.2 } },
+      { keys: ["無糖豆漿", "豆漿"], per100g: { kcal: 36, p: 3.6, c: 1.8, f: 1.6 }, unitWeight: { "杯": 350, "瓶": 400 } },
+      { keys: ["鮮奶", "牛奶", "低脂奶", "脫脂奶"], per100g: { kcal: 54, p: 3.3, c: 4.8, f: 2.2 }, unitWeight: { "杯": 250, "盒": 236 } },
+      { keys: ["希臘優格", "希臘乳酪", "優格", "乳酪"], per100g: { kcal: 75, p: 8.5, c: 4.5, f: 2.0 }, unitWeight: { "杯": 150, "盒": 150 } },
+      { keys: ["烏冬", "烏龍麵", "讚岐烏冬"], per100g: { kcal: 126, p: 3.2, c: 26.8, f: 0.5 }, unitWeight: { "碗": 200, "包": 200, "份": 200 } },
+      { keys: ["意粉", "義大利麵", "通心粉", "螺絲粉"], per100g: { kcal: 155, p: 5.5, c: 30.5, f: 1.0 }, unitWeight: { "碗": 180, "份": 180 } },
+      { keys: ["蕎麥麵", "拉麵", "陽春麵", "油麵", "麵條", "麵"], per100g: { kcal: 138, p: 4.8, c: 27.5, f: 0.8 }, unitWeight: { "碗": 180, "份": 180 } },
+      { keys: ["米粉", "河粉", "冬粉", "粉絲", "粿條"], per100g: { kcal: 115, p: 1.8, c: 25.5, f: 0.4 }, unitWeight: { "碗": 180, "份": 180 } },
+      { keys: ["白飯", "米飯", "白米"], per100g: { kcal: 140, p: 2.6, c: 31.0, f: 0.3 }, unitWeight: { "碗": 200 } },
+      { keys: ["糙米飯", "糙米", "紫米飯", "五穀飯", "紅米"], per100g: { kcal: 132, p: 2.9, c: 28.0, f: 0.9 }, unitWeight: { "碗": 200 } },
+      { keys: ["地瓜", "番薯", "烤地瓜", "紫薯"], per100g: { kcal: 115, p: 1.5, c: 26.5, f: 0.2 }, unitWeight: { "條": 150, "顆": 150, "個": 150 } },
+      { keys: ["馬鈴薯", "薯仔", "南瓜", "芋頭"], per100g: { kcal: 82, p: 1.8, c: 18.5, f: 0.2 }, unitWeight: { "顆": 150, "個": 150 } },
+      { keys: ["玉米", "粟米"], per100g: { kcal: 96, p: 3.4, c: 21.0, f: 1.2 }, unitWeight: { "根": 160, "條": 160 } },
+      { keys: ["燕麥", "大燕麥片", "麥皮"], per100g: { kcal: 375, p: 13.0, c: 66.0, f: 7.0 } },
+      { keys: ["全麥吐司", "吐司", "方包", "麵包", "貝果"], per100g: { kcal: 265, p: 9.0, c: 48.0, f: 3.8 }, unitWeight: { "片": 45, "個": 90 } },
+      { keys: ["水煮蛋", "全蛋", "荷包蛋", "炒蛋", "雞蛋", "蛋"], per100g: { kcal: 143, p: 12.6, c: 0.7, f: 9.5 }, unitWeight: { "顆": 55, "個": 55, "隻": 55 } },
+      { keys: ["蛋白"], per100g: { kcal: 50, p: 10.8, c: 0.7, f: 0.2 }, unitWeight: { "顆": 35, "個": 35 } },
+      { keys: ["燙青菜", "青菜", "花椰菜", "西蘭花", "高麗菜", "生菜", "菜心", "菠菜", "蔬菜", "菇"], per100g: { kcal: 32, p: 2.2, c: 5.5, f: 0.4 }, unitWeight: { "份": 120, "碗": 150 } },
+      { keys: ["乳清蛋白", "乳清", "蛋白粉"], per100g: { kcal: 380, p: 78.0, c: 8.0, f: 4.5 }, unitWeight: { "份": 32, "匙": 32, "包": 35 } },
+      { keys: ["香蕉"], per100g: { kcal: 89, p: 1.1, c: 22.8, f: 0.3 }, unitWeight: { "根": 110, "條": 110, "隻": 110 } },
+      { keys: ["蘋果", "奇異果", "藍莓", "草莓", "水果"], per100g: { kcal: 54, p: 0.6, c: 13.5, f: 0.2 }, unitWeight: { "顆": 130, "個": 130 } },
+      { keys: ["酪梨", "牛油果"], per100g: { kcal: 160, p: 2.0, c: 8.5, f: 14.7 }, unitWeight: { "顆": 150, "個": 150 } },
+      { keys: ["堅果", "杏仁", "核桃", "花生"], per100g: { kcal: 610, p: 20.0, c: 18.0, f: 52.0 }, unitWeight: { "把": 20, "份": 15 } }
+    ];
+
+    function extractGramsAndName(part, unitWeight) {
+      let grams = 100;
+      const gramMatch = part.match(/(\d+(?:\.\d+)?)\s*(?:g|G|克|公克|ml|ML|毫升)/);
+      const halfMatch = part.match(/半\s*(碗|份|顆|個|條|根|杯|瓶|隻|片)/);
+      const unitMatch = part.match(/(\d+(?:\.\d+)?)\s*(碗|份|顆|個|條|根|杯|瓶|匙|包|把|隻|片)/);
+
+      if (gramMatch) {
+        grams = parseFloat(gramMatch[1]);
+      } else if (halfMatch) {
+        const u = halfMatch[1];
+        grams = ((unitWeight && unitWeight[u]) || 100) * 0.5;
+      } else if (unitMatch) {
+        const qty = parseFloat(unitMatch[1]);
+        const u = unitMatch[2];
+        grams = ((unitWeight && unitWeight[u]) || 100) * qty;
+      } else if (unitWeight) {
+        grams = Object.values(unitWeight)[0];
+      }
+
+      const cleanKeyword = part
+        .replace(/(\d+(?:\.\d+)?)\s*(?:g|G|克|公克|ml|ML|毫升|碗|份|顆|個|條|根|杯|瓶|匙|包|把|隻|片)/g, "")
+        .replace(/半\s*(?:碗|份|顆|個|條|根|杯|瓶|隻|片)/g, "")
+        .trim() || part;
+
+      return { grams, cleanKeyword };
+    }
+
+    // 連線查詢 Open Food Facts 公開食物營養資料庫（免 API Key）
+    async function fetchOnlineFoodNutrition(keyword) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 4500);
+      try {
+        const url = `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(keyword)}&search_simple=1&action=process&json=1&page_size=5`;
+        const res = await fetch(url, { signal: controller.signal });
+        clearTimeout(timer);
+        if (!res.ok) return null;
+        const data = await res.json();
+        const products = Array.isArray(data.products) ? data.products : [];
+        const valid = products.find(p => {
+          const n = p.nutriments || {};
+          return typeof n["energy-kcal_100g"] === "number" && n["energy-kcal_100g"] > 0;
+        });
+        if (!valid) return null;
+        const n = valid.nutriments;
+        return {
+          productName: valid.product_name_zh || valid.product_name || keyword,
+          per100g: {
+            kcal: Number(n["energy-kcal_100g"]) || 0,
+            p: Number(n["proteins_100g"]) || 0,
+            c: Number(n["carbohydrates_100g"]) || 0,
+            f: Number(n["fat_100g"]) || 0
+          }
+        };
+      } catch (e) {
+        clearTimeout(timer);
+        return null;
+      }
+    }
+
+    async function analyzeMealDescription() {
+      const desc = (document.getElementById("mealDescInput")?.value || "").trim();
+      if (!desc) {
+        showToast("請先輸入餐點描述，例如：牛板腱 500g");
+        return;
+      }
+
+      const outBox = document.getElementById("descCalcResult");
+      outBox.style.display = "block";
+      outBox.innerHTML = "⏳ 正在比對內建資料庫並連線查詢網路食物營養數據...";
+
+      const parts = desc
+        .split(/[+＋,，、\n]+/)
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      let totalKcal = 0;
+      let totalP = 0;
+      let totalC = 0;
+      let totalF = 0;
+      const details = [];
+
+      for (const part of parts) {
+        let entry = FOOD_NUTRITION_DB.find(item => item.keys.some(k => part.includes(k)));
+        let sourceTag = "標準營養庫";
+        let displayName = part;
+
+        if (!entry) {
+          const { cleanKeyword } = extractGramsAndName(part, null);
+          const onlineHit = await fetchOnlineFoodNutrition(cleanKeyword);
+          if (onlineHit) {
+            entry = { per100g: onlineHit.per100g };
+            sourceTag = `網路資料庫 (${onlineHit.productName})`;
+          } else {
+            sourceTag = "類別推算";
+            if (/麵|粉|飯|薯|包|餅|粥|麥/.test(part)) {
+              entry = { per100g: { kcal: 135, p: 3.5, c: 28.0, f: 0.8 }, unitWeight: { "碗": 200, "份": 180 } };
+            } else if (/牛|豬|雞|鴨|羊|魚|蝦|蟹|貝|肉|蛋|豆/.test(part)) {
+              entry = { per100g: { kcal: 165, p: 20.0, c: 1.0, f: 8.5 }, unitWeight: { "份": 150 } };
+            } else if (/菜|瓜|菇|果|莓|蕉|梨/.test(part)) {
+              entry = { per100g: { kcal: 42, p: 1.5, c: 8.5, f: 0.3 }, unitWeight: { "份": 120 } };
+            } else {
+              entry = { per100g: { kcal: 150, p: 8.0, c: 18.0, f: 5.0 }, unitWeight: { "份": 150 } };
+            }
+          }
+        }
+
+        const { grams } = extractGramsAndName(part, entry.unitWeight);
+        const ratio = grams / 100;
+        const k = entry.per100g.kcal * ratio;
+        const p = entry.per100g.p * ratio;
+        const c = entry.per100g.c * ratio;
+        const f = entry.per100g.f * ratio;
+
+        totalKcal += k;
+        totalP += p;
+        totalC += c;
+        totalF += f;
+        details.push(`${displayName}（${sourceTag} · 約 ${Math.round(grams)}g → ${Math.round(k)} kcal｜P ${p.toFixed(1)}g · C ${c.toFixed(1)}g · F ${f.toFixed(1)}g）`);
+      }
+
+      const resObj = {
+        name: desc,
+        kcal: Math.round(totalKcal),
+        p: Number(totalP.toFixed(1)),
+        c: Number(totalC.toFixed(1)),
+        f: Number(totalF.toFixed(1))
+      };
+
+      lastParsedMealResult = resObj;
+      document.getElementById("customName").value = resObj.name;
+      document.getElementById("customKcal").value = resObj.kcal;
+      document.getElementById("customP").value = resObj.p;
+      document.getElementById("customC").value = resObj.c;
+      document.getElementById("customF").value = resObj.f;
+
+      outBox.innerHTML = `
+        <div style="font-weight:800; color:var(--accent-sage); margin-bottom:4px;">✅ 營養計算完成（已自動填入下方欄位）</div>
+        <div><strong>總計：</strong>${resObj.kcal} kcal ｜ <strong>P ${resObj.p}g</strong> · <strong>C ${resObj.c}g</strong> · <strong>F ${resObj.f}g</strong></div>
+        <div style="font-size:11px; color:var(--text-muted); margin-top:4px;">${details.join("<br>")}</div>
+        <button type="button" class="btn btn-sm btn-primary" style="margin-top:8px; width:100%;" onclick="confirmParsedMealAdd()">✅ 一鍵加入「${selectedMeal === "運動" ? "午餐" : selectedMeal}」紀錄</button>
+      `;
+    }
+
+    const QUICK_ITEMS = [
+      { meal: "早餐", name: "無糖豆漿 350ml + 水煮蛋 2顆", kcal: 265, p: 24.5, c: 9.0, f: 14.0 },
+      { meal: "早餐", name: "無糖美式 + 地瓜100g + 蛋白2顆", kcal: 210, p: 13.0, c: 28.0, f: 3.5 },
+      { meal: "午餐", name: "舒肥雞胸 150g + 糙米半碗 + 青菜", kcal: 450, p: 43.0, c: 42.0, f: 9.0 },
+      { meal: "午餐", name: "去皮雞腿便當（飯減半·少油）", kcal: 540, p: 41.0, c: 48.0, f: 18.0 },
+      { meal: "晚餐", name: "煎鮭魚 120g + 燙青菜兩份", kcal: 440, p: 32.0, c: 12.0, f: 28.0 },
+      { meal: "點心", name: "乳清蛋白 1份 + 無糖豆漿 250ml", kcal: 230, p: 36.0, c: 10.0, f: 4.5 },
+      { meal: "運動", name: "慢跑 / 橢圓機 30分鐘", kcal: 240, p: 0, c: 0, f: 0 },
+      { meal: "運動", name: "重量訓練 60分鐘", kcal: 280, p: 0, c: 0, f: 0 }
+    ];
+
+    const RULES_DATA = [
+      { title: "1. 蛋白質優先（每公斤體重 1.6g 以上）", desc: "每餐先吃足肉、魚、蛋、豆類，保護瘦體組織並延長飽足感。" },
+      { title: "2. 精緻澱粉減半，保留優質碳水", desc: "便當白飯先撥掉 1/3～1/2，優先選擇糙米、地瓜、燕麥或南瓜。" },
+      { title: "3. 液態熱量歸零（戒含糖飲料）", desc: "只喝白開水、無糖茶、黑咖啡或無糖豆漿，每日喝足體重 × 35ml 水分。" },
+      { title: "4. 晚餐避開高油勾芡與宵夜", desc: "睡前 3 小時結束進食，避免油炸、濃湯與高鈉醬汁造成隔日水腫。" },
+      { title: "5. 允許彈性但不連續兩天爆卡", desc: "聚餐超標隔天立即回歸高蛋白低脂飲食，用週平均赤字穩健減脂。" }
+    ];
+
+    let state = loadState();
+    let selectedMeal = "早餐";
+    let mealBarChart = null;
+    let macroDonutChart = null;
+    let trendChart = null;
+    let lastParsedMealResult = null;
+    let recipeIngredients = [];
+
+    function lookupSingleFoodPer100g(keyword) {
+      const entry = FOOD_NUTRITION_DB.find(item => item.keys.some(k => keyword.includes(k)));
+      if (entry) return entry;
+      if (/油|脂|奶油/.test(keyword)) {
+        return { per100g: { kcal: 884, p: 0, c: 0, f: 100.0 }, unitWeight: { "茶匙": 5, "湯匙": 15 } };
+      }
+      if (/醬|糖|蜜/.test(keyword)) {
+        return { per100g: { kcal: 140, p: 2.0, c: 30.0, f: 1.0 }, unitWeight: { "茶匙": 5, "湯匙": 15 } };
+      }
+      if (/麵|粉|飯|薯|包|餅|粥|麥/.test(keyword)) {
+        return { per100g: { kcal: 135, p: 3.5, c: 28.0, f: 0.8 }, unitWeight: { "碗": 200, "份": 180 } };
+      }
+      if (/牛|豬|雞|鴨|羊|魚|蝦|蟹|貝|肉|蛋|豆/.test(keyword)) {
+        return { per100g: { kcal: 165, p: 20.0, c: 1.0, f: 8.5 }, unitWeight: { "份": 150, "顆": 55 } };
+      }
+      if (/菜|瓜|菇|果|莓|蕉|梨/.test(keyword)) {
+        return { per100g: { kcal: 42, p: 1.5, c: 8.5, f: 0.3 }, unitWeight: { "份": 120 } };
+      }
+      return { per100g: { kcal: 150, p: 8.0, c: 18.0, f: 5.0 }, unitWeight: { "份": 150 } };
+    }
+
+    function resolveUnitGrams(qty, unit, entry) {
+      if (unit === "g" || unit === "ml") return qty;
+      if (unit === "tsp") return qty * ((entry.unitWeight && entry.unitWeight["茶匙"]) || 5);
+      if (unit === "tbsp") return qty * ((entry.unitWeight && entry.unitWeight["湯匙"]) || 15);
+      if (entry.unitWeight && entry.unitWeight[unit]) return qty * entry.unitWeight[unit];
+      const fallbackMap = { "顆": 55, "碗": 200, "杯": 250, "片": 45 };
+      return qty * (fallbackMap[unit] || 100);
+    }
+
+    function getUnitDisplayLabel(unit) {
+      const map = { g: "g", ml: "ml", tsp: "茶匙", tbsp: "湯匙", "顆": "顆", "碗": "碗", "杯": "杯", "片": "片" };
+      return map[unit] || unit;
+    }
+
+    function quickFillRecipeIng(name, qty, unit) {
+      document.getElementById("recipeIngName").value = name;
+      document.getElementById("recipeIngQty").value = qty;
+      document.getElementById("recipeIngUnit").value = unit;
+      addRecipeIngredient();
+    }
+
+    function addRecipeIngredient() {
+      const name = (document.getElementById("recipeIngName")?.value || "").trim();
+      const qty = parseFloat(document.getElementById("recipeIngQty")?.value);
+      const unit = document.getElementById("recipeIngUnit")?.value || "g";
+
+      if (!name || isNaN(qty) || qty <= 0) {
+        showToast("請輸入食材名稱與有效數量");
+        return;
+      }
+
+      const entry = lookupSingleFoodPer100g(name);
+      const grams = resolveUnitGrams(qty, unit, entry);
+      const ratio = grams / 100;
+
+      recipeIngredients.push({
+        id: Date.now() + Math.random(),
+        name,
+        qty,
+        unit,
+        grams: Math.round(grams * 10) / 10,
+        kcal: Math.round(entry.per100g.kcal * ratio),
+        p: Number((entry.per100g.p * ratio).toFixed(1)),
+        c: Number((entry.per100g.c * ratio).toFixed(1)),
+        f: Number((entry.per100g.f * ratio).toFixed(1))
+      });
+
+      document.getElementById("recipeIngName").value = "";
+      document.getElementById("recipeIngQty").value = "";
+      renderRecipeCalculator();
+    }
+
+    function removeRecipeIngredient(id) {
+      recipeIngredients = recipeIngredients.filter(it => it.id !== id);
+      renderRecipeCalculator();
+    }
+
+    function clearRecipeIngredients() {
+      recipeIngredients = [];
+      document.getElementById("recipeTitleInput").value = "";
+      document.getElementById("recipeServingsInput").value = "1";
+      renderRecipeCalculator();
+    }
+
+    function renderRecipeCalculator() {
+      const listEl = document.getElementById("recipeIngList");
+      const summaryEl = document.getElementById("recipeSummaryBox");
+      if (!listEl || !summaryEl) return;
+
+      if (recipeIngredients.length === 0) {
+        listEl.innerHTML = "";
+        summaryEl.innerHTML = "尚未加入料理食材，加入後將自動加總熱量與 P / C / F。";
+        return;
+      }
+
+      listEl.innerHTML = recipeIngredients.map(it => `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; background:#fff; border:1px solid var(--border); border-radius:8px; padding:6px 9px; font-size:12px;">
+          <div>
+            <strong>${it.name}</strong> ${it.qty}${getUnitDisplayLabel(it.unit)} <span style="color:var(--text-muted); font-size:11px;">(約 ${it.grams}g)</span>
+            <div style="font-size:11px; color:var(--text-muted);">${it.kcal} kcal · P ${it.p}g · C ${it.c}g · F ${it.f}g</div>
+          </div>
+          <button type="button" class="del-btn" style="width:24px; height:24px; font-size:11px;" onclick="removeRecipeIngredient(${it.id})">✕</button>
+        </div>
+      `).join("");
+
+      const servings = Math.max(0.5, parseFloat(document.getElementById("recipeServingsInput")?.value) || 1);
+      const sum = recipeIngredients.reduce((acc, it) => {
+        acc.kcal += it.kcal;
+        acc.p += it.p;
+        acc.c += it.c;
+        acc.f += it.f;
+        return acc;
+      }, { kcal: 0, p: 0, c: 0, f: 0 });
+
+      const perKcal = Math.round(sum.kcal / servings);
+      const perP = Number((sum.p / servings).toFixed(1));
+      const perC = Number((sum.c / servings).toFixed(1));
+      const perF = Number((sum.f / servings).toFixed(1));
+      const targetMeal = selectedMeal === "運動" ? "午餐" : selectedMeal;
+
+      summaryEl.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+          <strong style="color:var(--accent-sage);">🍲 整道料理總計：${Math.round(sum.kcal)} kcal（P ${sum.p.toFixed(1)}g · C ${sum.c.toFixed(1)}g · F ${sum.f.toFixed(1)}g）</strong>
+          <button type="button" class="leftover-btn" onclick="clearRecipeIngredients()">清空</button>
+        </div>
+        ${servings > 1 ? `<div style="margin-bottom:6px;">🍽️ <strong>每 1 份（共 ${servings} 份）：</strong>${perKcal} kcal ｜ P ${perP}g · C ${perC}g · F ${perF}g</div>` : ""}
+        <button type="button" class="btn btn-sm btn-primary" style="width:100%; margin-top:4px;" onclick="addRecipeToDailyLog()">✅ 將此料理（1 份）加入「${targetMeal}」紀錄</button>
+      `;
+    }
+
+    function addRecipeToDailyLog() {
+      if (recipeIngredients.length === 0) return;
+      const servings = Math.max(0.5, parseFloat(document.getElementById("recipeServingsInput")?.value) || 1);
+      const sum = recipeIngredients.reduce((acc, it) => {
+        acc.kcal += it.kcal;
+        acc.p += it.p;
+        acc.c += it.c;
+        acc.f += it.f;
+        return acc;
+      }, { kcal: 0, p: 0, c: 0, f: 0 });
+
+      const customTitle = (document.getElementById("recipeTitleInput")?.value || "").trim();
+      const autoTitle = "自製料理（" + recipeIngredients.map(i => `${i.name}${i.qty}${getUnitDisplayLabel(i.unit)}`).join("+") + "）";
+      const finalName = customTitle ? `${customTitle}${servings > 1 ? ` (1/${servings}份)` : ""}` : autoTitle;
+      const targetMeal = selectedMeal === "運動" ? "午餐" : selectedMeal;
+
+      const day = ensureDay(state.currentDate);
+      day.items.push({
+        id: Date.now() + Math.random(),
+        meal: targetMeal,
+        name: finalName,
+        kcal: Math.round(sum.kcal / servings),
+        p: Number((sum.p / servings).toFixed(1)),
+        c: Number((sum.c / servings).toFixed(1)),
+        f: Number((sum.f / servings).toFixed(1))
+      });
+
+      saveState();
+      renderAll();
+      showToast(`已將自製料理加入「${targetMeal}」`);
+    }
+
+    function defaultState() {
+      return {
+        currentDate: BASE_START_DATE,
+        profile: {
+          goalMode: "cut",
+          gender: "female",
+          age: 32,
+          height: 162,
+          weight: 72.0,
+          targetWeight: 64.0,
+          activity: 1.375
+        },
+        targets: {
+          tdee: 1950,
+          kcalMax: 1450,
+          protein: 120,
+          carbs: 135,
+          fat: 45,
+          water: 2500
+        },
+        days: {
+          [BASE_START_DATE]: {
+            weight: 72.0,
+            water: 600,
+            items: [
+              { id: 1, meal: "早餐", name: "無糖豆漿 350ml + 水煮蛋 2顆", kcal: 265, p: 24.5, c: 9.0, f: 14.0 }
+            ]
+          }
+        },
+        measurements: [],
+        rulesChecked: [true, true, false, false, false]
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        const def = defaultState();
+        return {
+          ...def,
+          ...parsed,
+          profile: { ...def.profile, ...(parsed.profile || {}) },
+          targets: { ...def.targets, ...(parsed.targets || {}) },
+          days: parsed.days || def.days,
+          measurements: Array.isArray(parsed.measurements) ? parsed.measurements : [],
+          rulesChecked: Array.isArray(parsed.rulesChecked) ? parsed.rulesChecked : def.rulesChecked
+        };
+      } catch (e) {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    function ensureDay(dateStr) {
+      if (!state.days[dateStr]) {
+        state.days[dateStr] = {
+          weight: state.profile.weight || 72.0,
+          water: 0,
+          items: []
+        };
+      }
+      return state.days[dateStr];
+    }
+
+    function getDayNumber(dateStr) {
+      const start = new Date(BASE_START_DATE + "T00:00:00");
+      const curr = new Date(dateStr + "T00:00:00");
+      const diff = Math.round((curr - start) / (1000 * 60 * 60 * 24));
+      return diff >= 0 ? diff + 1 : diff;
+    }
+
+    function onDateChange(newDate) {
+      if (!newDate) return;
+      state.currentDate = newDate;
+      ensureDay(newDate);
+      saveState();
+      renderAll();
+    }
+
+    function shiftDate(delta) {
+      const d = new Date(state.currentDate + "T00:00:00");
+      d.setDate(d.getDate() + delta);
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const dd = String(d.getDate()).padStart(2, "0");
+      onDateChange(`${yyyy}-${mm}-${dd}`);
+    }
+
+    function switchView(viewName) {
+      document.querySelectorAll(".view-section").forEach(sec => sec.classList.remove("active"));
+      document.querySelectorAll(".nav-tab").forEach(tab => {
+        tab.classList.toggle("active", tab.dataset.view === viewName);
+      });
+      const target = document.getElementById(`view-${viewName}`);
+      if (target) target.classList.add("active");
+      if (viewName === "overview" || viewName === "trends") {
+        renderCharts(calcDayStats(ensureDay(state.currentDate)));
+      }
+    }
+
+    function calcTargetsFromProfile(prof) {
+      const w = Number(prof.weight) || 70;
+      const h = Number(prof.height) || 165;
+      const age = Number(prof.age) || 30;
+      const act = Number(prof.activity) || 1.375;
+      const bmr = prof.gender === "male"
+        ? (10 * w + 6.25 * h - 5 * age + 5)
+        : (10 * w + 6.25 * h - 5 * age - 161);
+      const tdee = Math.round(bmr * act);
+      const isBulk = prof.goalMode === "bulk";
+      const kcalMax = isBulk ? tdee + 300 : Math.max(1200, tdee - 500);
+      const protein = Math.round(w * (isBulk ? 1.8 : 1.65));
+      const fat = Math.round((kcalMax * 0.26) / 9);
+      const carbs = Math.max(60, Math.round((kcalMax - protein * 4 - fat * 9) / 4));
+      const water = Math.round(w * 35);
+      return { bmr: Math.round(bmr), tdee, kcalMax, protein, carbs, fat, water };
+    }
+
+    function updateCurrentWeight(val) {
+      const w = parseFloat(val);
+      if (isNaN(w) || w <= 20 || w > 300) return;
+      const day = ensureDay(state.currentDate);
+      day.weight = w;
+      state.profile.weight = w;
+      const calc = calcTargetsFromProfile(state.profile);
+      state.targets = {
+        tdee: calc.tdee,
+        kcalMax: calc.kcalMax,
+        protein: calc.protein,
+        carbs: calc.carbs,
+        fat: calc.fat,
+        water: calc.water
+      };
+      saveState();
+      renderAll();
+      showToast(`體重已更新為 ${w.toFixed(1)} kg，並同步目標`);
+    }
+
+    function updateTargetWeight(val) {
+      const tw = parseFloat(val);
+      if (isNaN(tw) || tw <= 20 || tw > 300) return;
+      state.profile.targetWeight = tw;
+      saveState();
+      renderAll();
+      showToast(`減重目標已設為 ${tw.toFixed(1)} kg`);
+    }
+
+    function addWater(ml) {
+      const day = ensureDay(state.currentDate);
+      day.water = Math.max(0, (day.water || 0) + ml);
+      saveState();
+      renderAll();
+      showToast(ml > 0 ? `💧 已記錄喝水 +${ml}ml` : `💧 已調整飲水 ${ml}ml`);
+    }
+
+    function setCustomWater(val) {
+      const ml = parseInt(val, 10);
+      if (isNaN(ml) || ml < 0) {
+        showToast("請輸入有效的喝水量 (ml)");
+        return;
+      }
+      const day = ensureDay(state.currentDate);
+      day.water = ml;
+      saveState();
+      renderAll();
+      showToast(`💧 今日喝水量已更新為 ${ml} ml`);
+    }
+
+    function selectMeal(meal) {
+      selectedMeal = meal;
+      document.querySelectorAll(".meal-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.meal === meal);
+      });
+      renderRecipeCalculator();
+    }
+
+    function addQuickItem(idx) {
+      const item = QUICK_ITEMS[idx];
+      if (!item) return;
+      const day = ensureDay(state.currentDate);
+      day.items.push({
+        id: Date.now() + Math.random(),
+        meal: item.meal,
+        name: item.name,
+        kcal: item.kcal,
+        p: item.p,
+        c: item.c,
+        f: item.f
+      });
+      saveState();
+      renderAll();
+      showToast(`已加入：${item.name}`);
+    }
+
+    function addCustomItem() {
+      const name = document.getElementById("customName").value.trim();
+      const kcal = parseFloat(document.getElementById("customKcal").value) || 0;
+      const p = parseFloat(document.getElementById("customP").value) || 0;
+      const c = parseFloat(document.getElementById("customC").value) || 0;
+      const f = parseFloat(document.getElementById("customF").value) || 0;
+      if (!name || kcal <= 0) {
+        showToast("請輸入品名與熱量");
+        return;
+      }
+      const day = ensureDay(state.currentDate);
+      day.items.push({
+        id: Date.now() + Math.random(),
+        meal: selectedMeal,
+        name,
+        kcal: Math.round(kcal),
+        p: Number(p.toFixed(1)),
+        c: Number(c.toFixed(1)),
+        f: Number(f.toFixed(1))
+      });
+      document.getElementById("customName").value = "";
+      document.getElementById("customKcal").value = "";
+      document.getElementById("customP").value = "";
+      document.getElementById("customC").value = "";
+      document.getElementById("customF").value = "";
+      saveState();
+      renderAll();
+      showToast(`已新增至「${selectedMeal}」`);
+    }
+
+    function deleteItem(id) {
+      const day = ensureDay(state.currentDate);
+      day.items = day.items.filter(it => it.id !== id);
+      saveState();
+      renderAll();
+      showToast("已刪除該筆紀錄");
+    }
+
+    function applyLeftover(id, mode) {
+      const day = ensureDay(state.currentDate);
+      const item = day.items.find(it => it.id === id);
+      if (!item || item.meal === "運動") return;
+      if (mode === "riceThird") {
+        item.kcal = Math.max(0, Math.round(item.kcal - 90));
+        item.c = Math.max(0, Number((item.c - 20).toFixed(1)));
+        if (!item.name.includes("剩1/3飯")) item.name += "（剩1/3飯）";
+      } else if (mode === "riceHalf") {
+        item.kcal = Math.max(0, Math.round(item.kcal - 140));
+        item.c = Math.max(0, Number((item.c - 30).toFixed(1)));
+        if (!item.name.includes("剩半碗飯")) item.name += "（剩半碗飯）";
+      } else if (mode === "eat70") {
+        item.kcal = Math.round(item.kcal * 0.7);
+        item.p = Number((item.p * 0.7).toFixed(1));
+        item.c = Number((item.c * 0.7).toFixed(1));
+        item.f = Number((item.f * 0.7).toFixed(1));
+        if (!item.name.includes("吃70%")) item.name += "（只吃70%）";
+      }
+      saveState();
+      renderAll();
+      showToast("已依剩飯比例扣減熱量與碳水");
+    }
+
+    function toggleRule(idx) {
+      state.rulesChecked[idx] = !state.rulesChecked[idx];
+      saveState();
+      renderRules();
+    }
+
+    function applyMealPlan(planType) {
+      const day = ensureDay(state.currentDate);
+      const presets = planType === "training"
+        ? [
+            { meal: "早餐", name: "無糖豆漿 400ml + 水煮蛋 2顆 + 地瓜 100g", kcal: 395, p: 28.0, c: 34.0, f: 15.0 },
+            { meal: "午餐", name: "舒肥雞胸 180g + 糙米半碗 + 燙青菜", kcal: 495, p: 50.0, c: 43.0, f: 9.5 },
+            { meal: "點心", name: "分離乳清蛋白 1份 + 香蕉半根", kcal: 175, p: 26.0, c: 15.0, f: 1.5 },
+            { meal: "晚餐", name: "板腱牛排 150g + 綜合時蔬兩份", kcal: 540, p: 45.0, c: 14.0, f: 32.0 }
+          ]
+        : [
+            { meal: "早餐", name: "無糖豆漿 350ml + 水煮蛋 2顆", kcal: 265, p: 24.5, c: 9.0, f: 14.0 },
+            { meal: "午餐", name: "去皮雞腿便當（飯減半·少油）", kcal: 540, p: 41.0, c: 48.0, f: 18.0 },
+            { meal: "點心", name: "無糖希臘優格 150g + 堅果 10g", kcal: 175, p: 15.0, c: 8.0, f: 8.5 },
+            { meal: "晚餐", name: "煎鮭魚 120g + 燙青菜兩份", kcal: 440, p: 32.0, c: 12.0, f: 28.0 }
+          ];
+      presets.forEach(p => {
+        day.items.push({ id: Date.now() + Math.random(), ...p });
+      });
+      saveState();
+      renderAll();
+      switchView("overview");
+      showToast("已一鍵套用高蛋白配餐模板");
+    }
+
+    function confirmParsedMealAdd() {
+      if (!lastParsedMealResult) return;
+      const day = ensureDay(state.currentDate);
+      day.items.push({
+        id: Date.now() + Math.random(),
+        meal: selectedMeal === "運動" ? "午餐" : selectedMeal,
+        name: lastParsedMealResult.name,
+        kcal: lastParsedMealResult.kcal,
+        p: lastParsedMealResult.p,
+        c: lastParsedMealResult.c,
+        f: lastParsedMealResult.f
+      });
+      saveState();
+      renderAll();
+      showToast(`已加入餐點：${lastParsedMealResult.name}`);
+    }
+
+    function handleBodyReportUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const statusBox = document.getElementById("aiBodyStatus");
+      statusBox.style.display = "block";
+      statusBox.textContent = `📎 已選取報告檔案：「${file.name}」，請於下方欄位填入測量數值並儲存同步。`;
+      event.target.value = "";
+    }
+
+    function saveBodyMeasurement() {
+      const mDate = document.getElementById("measureDate").value || state.currentDate;
+      const weight = parseFloat(document.getElementById("measureWeight").value);
+      const fat = parseFloat(document.getElementById("measureFat").value) || null;
+      const visceral = parseFloat(document.getElementById("measureVisceral").value) || null;
+      const waist = parseFloat(document.getElementById("measureWaist").value) || null;
+      const note = document.getElementById("measureNote").value.trim();
+
+      if (isNaN(weight) || weight <= 20) {
+        showToast("請填寫有效的體重數值");
+        return;
+      }
+
+      state.measurements.unshift({
+        id: Date.now(),
+        date: mDate,
+        weight,
+        fat,
+        visceral,
+        waist,
+        note
+      });
+
+      const targetDay = ensureDay(mDate);
+      targetDay.weight = weight;
+      state.profile.weight = weight;
+      const calc = calcTargetsFromProfile(state.profile);
+      state.targets = {
+        tdee: calc.tdee,
+        kcalMax: calc.kcalMax,
+        protein: calc.protein,
+        carbs: calc.carbs,
+        fat: calc.fat,
+        water: calc.water
+      };
+
+      document.getElementById("measureNote").value = "";
+      saveState();
+      renderAll();
+      showToast(`已儲存測量並同步體重 ${weight.toFixed(1)} kg`);
+    }
+
+    function deleteMeasurement(id) {
+      state.measurements = state.measurements.filter(m => m.id !== id);
+      saveState();
+      renderMeasurements();
+      showToast("已刪除測量紀錄");
+    }
+
+    function openProfileModal() {
+      const p = state.profile;
+      document.getElementById("profGoalMode").value = p.goalMode || "cut";
+      document.getElementById("profGender").value = p.gender || "female";
+      document.getElementById("profAge").value = p.age || 32;
+      document.getElementById("profHeight").value = p.height || 162;
+      document.getElementById("profWeight").value = ensureDay(state.currentDate).weight || p.weight || 72;
+      document.getElementById("profActivity").value = String(p.activity || 1.375);
+      previewTdeeCalc();
+      document.getElementById("profileModal").classList.add("open");
+    }
+
+    function closeProfileModal() {
+      document.getElementById("profileModal").classList.remove("open");
+    }
+
+    function previewTdeeCalc() {
+      const tempProf = {
+        goalMode: document.getElementById("profGoalMode").value,
+        gender: document.getElementById("profGender").value,
+        age: parseFloat(document.getElementById("profAge").value) || 30,
+        height: parseFloat(document.getElementById("profHeight").value) || 165,
+        weight: parseFloat(document.getElementById("profWeight").value) || 70,
+        activity: parseFloat(document.getElementById("profActivity").value) || 1.375
+      };
+      const res = calcTargetsFromProfile(tempProf);
+      const hM = tempProf.height / 100;
+      const bmi = (tempProf.weight / (hM * hM)).toFixed(1);
+      let bmiLabel = "正常範圍";
+      if (bmi < 18.5) bmiLabel = "體重過輕";
+      else if (bmi >= 24 && bmi < 27) bmiLabel = "過重";
+      else if (bmi >= 27) bmiLabel = "肥胖";
+
+      document.getElementById("tdeePreviewBox").innerHTML = `
+        <div><strong>📊 BMI 指數：</strong>${bmi}（${bmiLabel}）</div>
+        <div><strong>⚡ 基礎代謝 BMR：</strong>${res.bmr} kcal ｜ <strong>每日總消耗 TDEE：</strong>${res.tdee} kcal</div>
+        <div style="margin-top:4px; color:var(--accent-sage); font-weight:700;">
+          🎯 建議每日目標：${res.kcalMax} kcal ｜ P ${res.protein}g · C ${res.carbs}g · F ${res.fat}g ｜ 💧 飲水 ${res.water}ml
+        </div>
+      `;
+    }
+
+    function applyProfileSync() {
+      const newWeight = parseFloat(document.getElementById("profWeight").value) || state.profile.weight;
+      state.profile.goalMode = document.getElementById("profGoalMode").value;
+      state.profile.gender = document.getElementById("profGender").value;
+      state.profile.age = parseFloat(document.getElementById("profAge").value) || 30;
+      state.profile.height = parseFloat(document.getElementById("profHeight").value) || 165;
+      state.profile.weight = newWeight;
+      state.profile.activity = parseFloat(document.getElementById("profActivity").value) || 1.375;
+
+      const day = ensureDay(state.currentDate);
+      day.weight = newWeight;
+
+      const calc = calcTargetsFromProfile(state.profile);
+      state.targets = {
+        tdee: calc.tdee,
+        kcalMax: calc.kcalMax,
+        protein: calc.protein,
+        carbs: calc.carbs,
+        fat: calc.fat,
+        water: calc.water
+      };
+
+      saveState();
+      closeProfileModal();
+      renderAll();
+      showToast("✅ 已同步更新體重、TDEE 與營養素目標");
+    }
+
+    function calcDayStats(day) {
+      const mealMap = { "早餐": 0, "午餐": 0, "晚餐": 0, "點心": 0 };
+      let grossKcal = 0;
+      let burnKcal = 0;
+      let p = 0;
+      let c = 0;
+      let f = 0;
+
+      (day.items || []).forEach(it => {
+        if (it.meal === "運動") {
+          burnKcal += Number(it.kcal) || 0;
+        } else {
+          const k = Number(it.kcal) || 0;
+          grossKcal += k;
+          if (mealMap[it.meal] !== undefined) mealMap[it.meal] += k;
+          p += Number(it.p) || 0;
+          c += Number(it.c) || 0;
+          f += Number(it.f) || 0;
+        }
+      });
+
+      const netKcal = Math.max(0, Math.round(grossKcal - burnKcal));
+      return {
+        grossKcal: Math.round(grossKcal),
+        burnKcal: Math.round(burnKcal),
+        netKcal,
+        p: Number(p.toFixed(1)),
+        c: Number(c.toFixed(1)),
+        f: Number(f.toFixed(1)),
+        mealMap
+      };
+    }
+
+    function buildReportText() {
+      const dateStr = state.currentDate;
+      const dayNum = getDayNumber(dateStr);
+      const day = ensureDay(dateStr);
+      const stats = calcDayStats(day);
+      const t = state.targets;
+      const w = Number(day.weight || state.profile.weight).toFixed(1);
+      const tw = Number(state.profile.targetWeight || 64).toFixed(1);
+      const diff = (Number(w) - Number(tw)).toFixed(1);
+      const goalText = Number(diff) > 0 ? `距目標還差 ${diff} kg` : `已達成目標體重 🎉`;
+      const deficit = t.tdee - stats.netKcal;
+
+      const foodLines = (day.items || [])
+        .map(it => it.meal === "運動"
+          ? `・[運動] ${it.name} (-${it.kcal} kcal)`
+          : `・[${it.meal}] ${it.name} (${it.kcal} kcal｜P ${it.p}g)`
+        ).join("\n") || "・尚無紀錄";
+
+      return [
+        `📅 ${dateStr}（Day ${dayNum}）減脂結算回報`,
+        `⚖️ 今日體重：${w} kg（目標 ${tw} kg，${goalText}）`,
+        `🔥 熱量結算：攝取 ${stats.grossKcal} - 運動 ${stats.burnKcal} = 淨熱量 ${stats.netKcal} / 上限 ${t.kcalMax} kcal`,
+        `⚡ 預估赤字：${deficit >= 0 ? "+" + deficit : deficit} kcal（TDEE ${t.tdee} kcal）`,
+        `🥗 三大營養：P ${stats.p}/${t.protein}g · C ${stats.c}/${t.carbs}g · F ${stats.f}/${t.fat}g`,
+        `💧 今日飲水：${day.water || 0} / ${t.water} ml`,
+        `📝 今日明細：\n${foodLines}`
+      ].join("\n");
+    }
+
+    function copyReportText() {
+      const text = buildReportText();
+      const box = document.getElementById("reportPreviewBox");
+      if (box) box.value = text;
+
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("📋 已複製今日結算回報文字！");
+      } catch (e) {
+        showToast("請至「多日趨勢與回報」手動複製");
+      }
+      document.body.removeChild(ta);
+    }
+
+    function renderRules() {
+      const container = document.getElementById("rulesContainer");
+      if (!container) return;
+      container.innerHTML = RULES_DATA.map((rule, idx) => {
+        const checked = !!state.rulesChecked[idx];
+        return `
+          <div class="rule-item ${checked ? "checked" : ""}" onclick="toggleRule(${idx})">
+            <div class="rule-check">${checked ? "✓" : ""}</div>
+            <div>
+              <div style="font-size:13px; font-weight:800; color:var(--text-main);">${rule.title}</div>
+              <div style="font-size:12px; color:var(--text-muted); margin-top:3px; line-height:1.45;">${rule.desc}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderMeasurements() {
+      const list = document.getElementById("measurementHistoryList");
+      const pill = document.getElementById("measureCountPill");
+      if (!list) return;
+      pill.textContent = `${state.measurements.length} 筆`;
+      if (state.measurements.length === 0) {
+        list.innerHTML = `<div style="font-size:12px; color:var(--text-muted); text-align:center; padding:14px;">尚無體脂測量紀錄，可於上方填寫或上載報告。</div>`;
+        return;
+      }
+      list.innerHTML = state.measurements.map(m => `
+        <div class="log-item">
+          <div class="log-top">
+            <div>
+              <div style="font-size:13px; font-weight:800;">📅 ${m.date} ｜ 體重 ${Number(m.weight).toFixed(1)} kg</div>
+              <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">
+                ${m.fat ? `體脂 ${m.fat}%` : "體脂 --"} · ${m.visceral ? `內臟脂肪 ${m.visceral}` : "內臟脂肪 --"} ${m.waist ? `· 腰圍 ${m.waist}cm` : ""}
+              </div>
+              ${m.note ? `<div style="font-size:11px; color:var(--accent-sage); margin-top:2px;">📝 ${m.note}</div>` : ""}
+            </div>
+            <button type="button" class="del-btn" onclick="deleteMeasurement(${m.id})">✕</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderLogLists(day) {
+      const items = day.items || [];
+      const overviewList = document.getElementById("overviewLogList");
+      const logTabList = document.getElementById("logTabList");
+      document.getElementById("logCountPill").textContent = `${items.length} 筆`;
+
+      if (items.length === 0) {
+        const emptyHtml = `<div style="font-size:12px; color:var(--text-muted); text-align:center; padding:14px;">今日尚無飲食或運動紀錄，點擊上方快速新增吧！</div>`;
+        overviewList.innerHTML = emptyHtml;
+        logTabList.innerHTML = emptyHtml;
+        return;
+      }
+
+      const renderItemHtml = (it, showLeftover) => {
+        const isSport = it.meal === "運動";
+        const badgeClass = isSport ? "blue" : "sage";
+        const kcalText = isSport ? `消耗 -${it.kcal} kcal` : `${it.kcal} kcal · P ${it.p}g · C ${it.c}g · F ${it.f}g`;
+        const leftoverHtml = (!isSport && showLeftover) ? `
+          <div class="leftover-bar">
+            <button type="button" class="leftover-btn" onclick="applyLeftover(${it.id}, 'riceThird')">🍚 剩 1/3 飯</button>
+            <button type="button" class="leftover-btn" onclick="applyLeftover(${it.id}, 'riceHalf')">🍚 剩半碗飯</button>
+            <button type="button" class="leftover-btn" onclick="applyLeftover(${it.id}, 'eat70')">🥢 整份只吃 70%</button>
+          </div>
+        ` : "";
+        return `
+          <div class="log-item">
+            <div class="log-top">
+              <div>
+                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                  <span class="pill ${badgeClass}">${it.meal}</span>
+                  <strong style="font-size:13px;">${it.name}</strong>
+                </div>
+                <div style="font-size:11px; color:var(--text-muted); margin-top:3px;">${kcalText}</div>
+              </div>
+              <button type="button" class="del-btn" onclick="deleteItem(${it.id})">✕</button>
+            </div>
+            ${leftoverHtml}
+          </div>
+        `;
+      };
+
+      overviewList.innerHTML = items.map(it => renderItemHtml(it, false)).join("");
+      logTabList.innerHTML = items.map(it => renderItemHtml(it, true)).join("");
+    }
+
+    function updateMealDescription(stats) {
+      const descEl = document.getElementById("mealDistributionDesc");
+      if (!descEl) return;
+      const t = state.targets;
+      if (stats.grossKcal === 0) {
+        descEl.innerHTML = "📊 尚未記錄今日餐點，新增飲食後將自動分析各餐熱量佔比與蛋白質分配建議。";
+        return;
+      }
+      const entries = Object.entries(stats.mealMap).sort((a, b) => b[1] - a[1]);
+      const topMeal = entries[0];
+      const topPct = Math.round((topMeal[1] / stats.grossKcal) * 100);
+      const remKcal = t.kcalMax - stats.netKcal;
+      const remP = Math.max(0, Number((t.protein - stats.p).toFixed(1)));
+
+      let advice = "";
+      if (remKcal < 0) {
+        advice = `⚠️ 今日淨熱量已超出上限 <strong>${Math.abs(remKcal)} kcal</strong>，建議今晚改喝無糖飲品或增加 20–30 分鐘快走平衡赤字。`;
+      } else if (remP > 25) {
+        advice = `💡 目前熱量主力在 <strong>${topMeal[0]}（佔 ${topPct}%）</strong>；尚餘 <strong>${remKcal} kcal</strong> 額度與 <strong>${remP}g 蛋白質</strong> 缺口，下一餐建議優先補齊低脂高蛋白（雞胸、魚片、蛋白或無糖豆漿）。`;
+      } else {
+        advice = `✅ 目前熱量主力在 <strong>${topMeal[0]}（佔 ${topPct}%）</strong>，蛋白質已接近達標！剩餘 <strong>${remKcal} kcal</strong> 可彈性搭配大量蔬菜或少量優質碳水。`;
+      }
+      descEl.innerHTML = advice;
+    }
+
+    function renderCharts(stats) {
+      const t = state.targets;
+
+      // 1. 餐別熱量分布長條圖
+      const barCanvas = document.getElementById("mealBarChart");
+      if (barCanvas && typeof Chart !== "undefined") {
+        if (mealBarChart) mealBarChart.destroy();
+        mealBarChart = new Chart(barCanvas, {
+          type: "bar",
+          data: {
+            labels: ["早餐", "午餐", "晚餐", "點心", "今日淨熱量"],
+            datasets: [{
+              label: "熱量 (kcal)",
+              data: [
+                stats.mealMap["早餐"],
+                stats.mealMap["午餐"],
+                stats.mealMap["晚餐"],
+                stats.mealMap["點心"],
+                stats.netKcal
+              ],
+              backgroundColor: ["#6b8e78", "#4a6b53", "#c98a2c", "#8da6b8", "#c86d51"],
+              borderRadius: 8
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  afterLabel: (ctx) => ctx.dataIndex === 4 ? `每日上限：${t.kcalMax} kcal` : ""
+                }
+              }
+            },
+            scales: {
+              y: {
+                beginAtZero: true,
+                suggestedMax: Math.max(t.kcalMax + 150, stats.grossKcal + 100),
+                grid: { color: "rgba(0,0,0,0.05)" }
+              },
+              x: { grid: { display: false } }
+            }
+          }
+        });
+      }
+
+      // 2. 三大營養素圓環圖
+      const donutCanvas = document.getElementById("macroDonutChart");
+      const pKcal = stats.p * 4;
+      const cKcal = stats.c * 4;
+      const fKcal = stats.f * 9;
+      const macroTotal = pKcal + cKcal + fKcal;
+      const pPct = macroTotal > 0 ? Math.round((pKcal / macroTotal) * 100) : 0;
+      const cPct = macroTotal > 0 ? Math.round((cKcal / macroTotal) * 100) : 0;
+      const fPct = macroTotal > 0 ? Math.max(0, 100 - pPct - cPct) : 0;
+
+      document.getElementById("macroRatioBadge").textContent = `P ${pPct}% · C ${cPct}% · F ${fPct}%`;
+      document.getElementById("legendP").textContent = `${stats.p}g (${pPct}%)`;
+      document.getElementById("legendC").textContent = `${stats.c}g (${cPct}%)`;
+      document.getElementById("legendF").textContent = `${stats.f}g (${fPct}%)`;
+
+      if (donutCanvas && typeof Chart !== "undefined") {
+        if (macroDonutChart) macroDonutChart.destroy();
+        macroDonutChart = new Chart(donutCanvas, {
+          type: "doughnut",
+          data: {
+            labels: ["蛋白質", "碳水", "脂肪"],
+            datasets: [{
+              data: macroTotal > 0 ? [pKcal, cKcal, fKcal] : [1, 1, 1],
+              backgroundColor: macroTotal > 0 ? ["#4a6b53", "#c98a2c", "#c86d51"] : ["#e5e2d9", "#e5e2d9", "#e5e2d9"],
+              borderWidth: 0
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: "66%",
+            plugins: { legend: { display: false } }
+          }
+        });
+      }
+
+      // 3. 多日趨勢圖
+      const trendCanvas = document.getElementById("trendChart");
+      if (trendCanvas && typeof Chart !== "undefined") {
+        const sortedDates = Object.keys(state.days).sort().slice(-7);
+        const labels = sortedDates.map(d => d.slice(5));
+        const kcalSeries = sortedDates.map(d => calcDayStats(state.days[d]).netKcal);
+        const protSeries = sortedDates.map(d => calcDayStats(state.days[d]).p);
+
+        if (trendChart) trendChart.destroy();
+        trendChart = new Chart(trendCanvas, {
+          type: "line",
+          data: {
+            labels,
+            datasets: [
+              {
+                label: "淨熱量 (kcal)",
+                data: kcalSeries,
+                borderColor: "#c86d51",
+                backgroundColor: "rgba(200,109,81,0.15)",
+                tension: 0.3,
+                yAxisID: "y"
+              },
+              {
+                label: "蛋白質 (g)",
+                data: protSeries,
+                borderColor: "#4a6b53",
+                backgroundColor: "rgba(74,107,83,0.15)",
+                tension: 0.3,
+                yAxisID: "y1"
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: { type: "linear", position: "left", beginAtZero: true },
+              y1: { type: "linear", position: "right", beginAtZero: true, grid: { drawOnChartArea: false } }
+            }
+          }
+        });
+      }
+    }
+
+    function renderAll() {
+      const dateStr = state.currentDate;
+      const dayNum = getDayNumber(dateStr);
+      const day = ensureDay(dateStr);
+      const stats = calcDayStats(day);
+      const t = state.targets;
+      const isBulk = state.profile.goalMode === "bulk";
+
+      // 頂部資訊
+      document.getElementById("modeSubtitle").textContent = isBulk
+        ? "💪 增肌模式 ｜ 溫和盈餘 × 高蛋白增肌"
+        : "🔥 減脂模式 ｜ 科學赤字 × 高蛋白護肌";
+      document.getElementById("datePicker").value = dateStr;
+      document.getElementById("dayBadge").textContent = `Day ${dayNum}`;
+      document.getElementById("logDatePill").textContent = `${dateStr.replace(/-/g, "/")} (Day ${dayNum})`;
+      document.getElementById("measureDate").value = dateStr;
+
+      const curW = Number(day.weight || state.profile.weight).toFixed(1);
+      const tarW = Number(state.profile.targetWeight || 64).toFixed(1);
+      document.getElementById("weightInput").value = curW;
+      document.getElementById("targetWeightInput").value = tarW;
+      document.getElementById("measureWeight").value = curW;
+
+      const diffW = (Number(curW) - Number(tarW)).toFixed(1);
+      document.getElementById("goalDiffPill").innerHTML = Number(diffW) > 0
+        ? `<span>📉 距目標還差 <strong>${diffW} kg</strong></span>`
+        : `<span>🎉 已達成目標體重！</span>`;
+
+      // KPI 卡片
+      document.getElementById("kpiNetKcal").textContent = stats.netKcal;
+      document.getElementById("kpiMaxKcal").textContent = t.kcalMax;
+      const remKcal = t.kcalMax - stats.netKcal;
+      document.getElementById("kpiKcalStatus").textContent = remKcal >= 0
+        ? `剩餘額度 ${remKcal} kcal`
+        : `已超出上限 ${Math.abs(remKcal)} kcal`;
+
+      document.getElementById("kpiProtein").textContent = stats.p;
+      document.getElementById("kpiTargetProtein").textContent = t.protein;
+      const remP = Math.max(0, Number((t.protein - stats.p).toFixed(1)));
+      document.getElementById("kpiProteinSub").textContent = remP > 0 ? `尚需 ${remP} g 達標` : "🎉 蛋白質已達標";
+
+      document.getElementById("kpiTdee").textContent = t.tdee;
+      const deficit = t.tdee - stats.netKcal;
+      document.getElementById("kpiDeficitSub").textContent = deficit >= 0
+        ? `預估熱量赤字 ${deficit} kcal`
+        : `熱量盈餘 +${Math.abs(deficit)} kcal`;
+
+      const water = day.water || 0;
+      document.getElementById("kpiWater").textContent = water;
+      document.getElementById("kpiTargetWater").textContent = t.water;
+      document.getElementById("kpiWaterSub").textContent = `達成率 ${Math.round((water / t.water) * 100)}%`;
+      const customWaterEl = document.getElementById("customWaterInput");
+      if (customWaterEl) customWaterEl.value = water;
+
+      // 進度條
+      const kcalPct = Math.min(100, Math.round((stats.netKcal / t.kcalMax) * 100));
+      const kcalBar = document.getElementById("progKcalBar");
+      kcalBar.style.width = `${kcalPct}%`;
+      kcalBar.style.background = remKcal >= 0 ? "var(--accent-sage)" : "var(--accent-clay)";
+      document.getElementById("progKcalText").textContent = `${stats.netKcal} / ${t.kcalMax} kcal`;
+
+      const pPct = Math.min(100, Math.round((stats.p / t.protein) * 100));
+      document.getElementById("progPBar").style.width = `${pPct}%`;
+      document.getElementById("progPText").textContent = `${stats.p} / ${t.protein} g`;
+
+      const statusBadge = document.getElementById("dailyStatusBadge");
+      if (remKcal < 0) {
+        statusBadge.className = "pill clay";
+        statusBadge.textContent = "熱量略超標";
+      } else if (remP === 0) {
+        statusBadge.className = "pill sage";
+        statusBadge.textContent = "完美達標";
+      } else {
+        statusBadge.className = "pill sage";
+        statusBadge.textContent = isBulk ? "增肌推進中" : "赤字達標中";
+      }
+
+      // 底部結算列
+      document.getElementById("barGross").textContent = stats.grossKcal;
+      document.getElementById("barBurn").textContent = `-${stats.burnKcal}`;
+      document.getElementById("barNet").textContent = stats.netKcal;
+      document.getElementById("barP").textContent = stats.p;
+      document.getElementById("barPTarget").textContent = t.protein;
+      document.getElementById("barC").textContent = stats.c;
+      document.getElementById("barWater").textContent = water;
+
+      // 渲染子區塊
+      updateMealDescription(stats);
+      renderLogLists(day);
+      renderRules();
+      renderMeasurements();
+      renderCharts(stats);
+
+      const reportBox = document.getElementById("reportPreviewBox");
+      if (reportBox) reportBox.value = buildReportText();
+    }
+
+    function initQuickGrid() {
+      const grid = document.getElementById("quickItemsGrid");
+      if (!grid) return;
+      grid.innerHTML = QUICK_ITEMS.map((item, idx) => `
+        <button type="button" class="quick-card" onclick="addQuickItem(${idx})">
+          <div class="quick-name">${item.name}</div>
+          <div class="quick-meta">${item.meal === "運動" ? `消耗 -${item.kcal} kcal` : `${item.kcal} kcal · P ${item.p}g`}</div>
+        </button>
+      `).join("");
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      initQuickGrid();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
